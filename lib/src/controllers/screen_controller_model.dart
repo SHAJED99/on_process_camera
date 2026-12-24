@@ -52,6 +52,8 @@ class _ScreenController {
   bool _audioEnabled = false;
   bool? _hasMicPermission; // Asked once; later only the status is read
   NativeDeviceOrientation? _pendingOrientation; // Deferred while recording
+  Orientation _screenOrientation = Orientation.portrait; // From MediaQuery
+  NativeDeviceOrientation? _nativeOrientation; // Last native report
   int _streamGeneration = 0; // Invalidates frames from a stopped stream
   bool _isTakingPhoto = false;
   bool _isAdjusting = false;
@@ -292,9 +294,7 @@ class _ScreenController {
     );
 
     await cameraController!.initialize();
-    _orientation =
-        orientation ??
-        await NativeDeviceOrientationCommunicator().orientation();
+    _orientation = orientation ?? await _currentOrientation();
     await _setPreviewOrientation(_orientation);
 
     Size? previewSize_ = cameraController!.value.previewSize;
@@ -305,6 +305,37 @@ class _ScreenController {
     if (isAnalyzing) {
       _startFaceDetection(); // Reattach analyser on re-init
     }
+  }
+
+  //! ------------------------------------------------------ Orientation Input
+  NativeDeviceOrientation _targetOrientation(NativeDeviceOrientation native) =>
+      _resolveOrientation(
+        native: native,
+        screen: _screenOrientation,
+        current: _orientation,
+        locked: input.lockedOrientation,
+      );
+
+  Future<NativeDeviceOrientation> _currentOrientation() async {
+    final DeviceOrientation? locked = input.lockedOrientation;
+    if (locked != null) return locked._nativeDeviceOrientation;
+    _nativeOrientation = await NativeDeviceOrientationCommunicator()
+        .orientation();
+    return _targetOrientation(_nativeOrientation!);
+  }
+
+  /// Native orientation event: re-open only if the camera should rotate.
+  void updateNativeOrientation(NativeDeviceOrientation native) {
+    _nativeOrientation = native;
+    unawaited(init(orientation: _targetOrientation(native)));
+  }
+
+  /// The orientation Flutter lays the screen out in (MediaQuery).
+  void updateScreenOrientation(Orientation screen) {
+    if (_screenOrientation == screen) return;
+    _screenOrientation = screen;
+    final NativeDeviceOrientation native = _nativeOrientation ?? _orientation;
+    unawaited(init(orientation: _targetOrientation(native)));
   }
 
   //! -------------------------------------------------- Set Preview Orientation

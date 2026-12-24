@@ -140,6 +140,8 @@ class _OnCameraState extends State<OnCamera> {
     // TickerMode.valuesOf needs Flutter >=3.41; keep .of for older SDKs
     // ignore: deprecated_member_use
     controller.updateVisibility(isRouteActive: TickerMode.of(context));
+    // The camera follows the screen, not only the native orientation
+    controller.updateScreenOrientation(MediaQuery.orientationOf(context));
   }
 
   //! ------------------------------------------------ Swap external controller
@@ -213,9 +215,7 @@ class _OnCameraState extends State<OnCamera> {
     // Add Orientation Listener
     orientationSubscription = NativeDeviceOrientationCommunicator()
         .onOrientationChanged()
-        .listen((NativeDeviceOrientation orientation) async {
-          await controller.init(orientation: orientation);
-        });
+        .listen(controller.updateNativeOrientation);
   }
 
   //! ----------------------------------------------------------------- Disposed

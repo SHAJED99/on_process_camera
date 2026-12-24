@@ -1,3 +1,8 @@
+## 0.1.3
+
+- Fixed the preview showing rotated (sideways or upside down) on some devices when the app is locked to portrait. The camera now follows the orientation the app's screen is laid out in; the device's native orientation only picks the side, and is ignored when it disagrees with the screen.
+- New `lockedOrientation` option: fixes the camera to one orientation, so it never rotates or re-opens when the device turns.
+
 ## 0.1.2
 
 - Dependency ranges now also allow the latest majors: camera 0.12, camera_android_camerax 0.7, google_mlkit_face_detection / google_mlkit_commons 1.x, permission_handler 13, image_cropper 14 and native_image_cropper 0.8. Older Flutter versions keep resolving the previous majors.

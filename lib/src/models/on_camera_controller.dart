@@ -15,6 +15,7 @@ class OnCameraController {
     this.frontFlip = true,
     this.enableAudio = true,
     this.fps,
+    this.lockedOrientation,
     this.onPermission,
     this.faceAnalyser,
     this.onStatusChanged,
@@ -61,6 +62,11 @@ class OnCameraController {
   /// so fixing it from the start stops brightness jumping when video starts.
   /// Null = camera default (a variable range, e.g. 15–30 fps).
   final int? fps;
+
+  /// Fixes the camera to this orientation: it never rotates, and turning
+  /// the device never re-opens the camera. Null (default) = follow the
+  /// orientation the app's screen is drawn in.
+  final DeviceOrientation? lockedOrientation;
 
   final Future<bool> Function(
     BuildContext context,

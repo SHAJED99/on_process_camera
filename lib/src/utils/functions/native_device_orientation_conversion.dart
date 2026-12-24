@@ -12,6 +12,14 @@ extension NativeDeviceOrientationExtension on NativeDeviceOrientation {
     return map[this] ?? DeviceOrientation.portraitUp;
   }
 
+  bool get _isPortrait =>
+      this == NativeDeviceOrientation.portraitUp ||
+      this == NativeDeviceOrientation.portraitDown;
+
+  bool get _isLandscape =>
+      this == NativeDeviceOrientation.landscapeLeft ||
+      this == NativeDeviceOrientation.landscapeRight;
+
   // int get _sensorOrientation {
   //   Map<NativeDeviceOrientation, int> map = <NativeDeviceOrientation, int>{
   //     NativeDeviceOrientation.portraitUp: 270,
@@ -47,4 +55,37 @@ extension NativeDeviceOrientationExtension on NativeDeviceOrientation {
     return InputImageRotationValue.fromRawValue(degrees) ??
         InputImageRotation.rotation0deg;
   }
+}
+
+extension DeviceOrientationExtension on DeviceOrientation {
+  NativeDeviceOrientation get _nativeDeviceOrientation => switch (this) {
+    DeviceOrientation.portraitUp => NativeDeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown => NativeDeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft => NativeDeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight => NativeDeviceOrientation.landscapeRight,
+  };
+}
+
+/// Orientation the camera should use.
+///
+/// [locked] wins. Otherwise the camera follows the [screen] Flutter lays out;
+/// the [native] report (which can be wrong for a moment, e.g. landscape while
+/// the app is locked to portrait) only picks the side, and only when it agrees
+/// with the screen. If it doesn't: keep [current] if it fits the screen, else
+/// portrait up / landscape left.
+NativeDeviceOrientation _resolveOrientation({
+  required NativeDeviceOrientation native,
+  required Orientation screen,
+  required NativeDeviceOrientation current,
+  DeviceOrientation? locked,
+}) {
+  if (locked != null) return locked._nativeDeviceOrientation;
+  if (screen == Orientation.portrait) {
+    if (native._isPortrait) return native;
+    if (current._isPortrait) return current;
+    return NativeDeviceOrientation.portraitUp;
+  }
+  if (native._isLandscape) return native;
+  if (current._isLandscape) return current;
+  return NativeDeviceOrientation.landscapeLeft;
 }

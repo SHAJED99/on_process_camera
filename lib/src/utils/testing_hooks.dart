@@ -31,3 +31,18 @@ Size debugCameraShowingSize(
   orientation: orientation,
   onCalculatedOrientationCameraSize: (_) {},
 );
+
+/// Orientation the camera uses for a [native] report while the screen is
+/// laid out in [screen] and the camera currently uses [current].
+@visibleForTesting
+NativeDeviceOrientation debugResolveOrientation({
+  required NativeDeviceOrientation native,
+  required Orientation screen,
+  NativeDeviceOrientation current = NativeDeviceOrientation.portraitUp,
+  DeviceOrientation? locked,
+}) => _resolveOrientation(
+  native: native,
+  screen: screen,
+  current: current,
+  locked: locked,
+);

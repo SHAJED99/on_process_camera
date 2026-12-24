@@ -1,5 +1,6 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Orientation;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:native_device_orientation/native_device_orientation.dart';
@@ -126,6 +127,79 @@ void main() {
     test('empty rects give 0 instead of dividing by zero', () {
       expect(Rect.zero.getSizePercentage(const Rect.fromLTWH(0, 0, 5, 5)), 0);
       expect(const Rect.fromLTWH(0, 0, 5, 5).getSizePercentage(Rect.zero), 0);
+    });
+  });
+
+  group('debugResolveOrientation', () {
+    const NativeDeviceOrientation up = NativeDeviceOrientation.portraitUp;
+    const NativeDeviceOrientation down = NativeDeviceOrientation.portraitDown;
+    const NativeDeviceOrientation left = NativeDeviceOrientation.landscapeLeft;
+    const NativeDeviceOrientation right =
+        NativeDeviceOrientation.landscapeRight;
+
+    test('portrait screen ignores a landscape native report', () {
+      for (final NativeDeviceOrientation native in <NativeDeviceOrientation>[
+        left,
+        right,
+        NativeDeviceOrientation.unknown,
+      ]) {
+        expect(
+          debugResolveOrientation(native: native, screen: Orientation.portrait),
+          up,
+        );
+      }
+    });
+
+    test('portrait screen keeps the current side while rotating', () {
+      // The native event arrives before the screen is laid out again
+      expect(
+        debugResolveOrientation(
+          native: right,
+          screen: Orientation.portrait,
+          current: down,
+        ),
+        down,
+      );
+    });
+
+    test('portrait screen takes the side from the native report', () {
+      expect(
+        debugResolveOrientation(native: down, screen: Orientation.portrait),
+        down,
+      );
+    });
+
+    test('landscape screen follows a landscape native report', () {
+      expect(
+        debugResolveOrientation(native: right, screen: Orientation.landscape),
+        right,
+      );
+    });
+
+    test('landscape screen with a portrait report keeps the current side', () {
+      expect(
+        debugResolveOrientation(
+          native: up,
+          screen: Orientation.landscape,
+          current: right,
+        ),
+        right,
+      );
+      expect(
+        debugResolveOrientation(native: up, screen: Orientation.landscape),
+        left,
+      );
+    });
+
+    test('locked orientation wins over screen and native report', () {
+      expect(
+        debugResolveOrientation(
+          native: left,
+          screen: Orientation.landscape,
+          locked: DeviceOrientation.portraitUp,
+        ),
+        up,
+      );
     });
   });
 }

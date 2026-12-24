@@ -49,6 +49,10 @@ controller.startAnalyser(
 - `startVideo` throws when recording can't start.
 - `stopVideo` returns `null` on failure.
 
+### Orientation
+
+The camera follows the orientation your app's screen is laid out in, so an app locked to portrait always gets an upright preview. To fix the camera to one orientation regardless of the screen, pass `lockedOrientation`, e.g. `OnCameraController(lockedOrientation: DeviceOrientation.portraitUp)`.
+
 ### Camera lifecycle
 
 Only one camera can be open per app on Android, so only one `OnCamera` holds the camera at a time. When a route covers it or the app goes to the background, it releases the camera, and it re-opens the camera when it becomes visible again. `onStatusChanged` reports `CameraStatus.ready` again after every re-open.
