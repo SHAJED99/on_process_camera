@@ -1,3 +1,7 @@
+## 0.1.4
+
+- Fixed the preview showing rotated after a recording when the device was turned during the recording and turned back before it stopped. The camera now re-resolves its orientation from the current screen when the recording ends, instead of applying the orientation saved mid-recording.
+
 ## 0.1.3
 
 - Fixed the preview showing rotated (sideways or upside down) on some devices when the app is locked to portrait. The camera now follows the orientation the app's screen is laid out in; the device's native orientation only picks the side, and is ignored when it disagrees with the screen.

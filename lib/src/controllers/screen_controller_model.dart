@@ -596,9 +596,14 @@ class _ScreenController {
     _focusBeforeRecording = null;
     if (focusBefore != null) await _setFocusMode(mode: focusBefore);
 
-    // Orientation changed during the recording
-    final NativeDeviceOrientation? pending = _pendingOrientation;
-    if (pending != null) unawaited(init(orientation: pending));
+    // Orientation changed during the recording: re-resolve from the current
+    // screen, not the deferred value, which is stale if the device turned
+    // back (a return to the recording orientation is never deferred)
+    if (_pendingOrientation != null) {
+      _pendingOrientation = null;
+      final NativeDeviceOrientation native = _nativeOrientation ?? _orientation;
+      unawaited(init(orientation: _targetOrientation(native)));
+    }
     return video;
   }
 
