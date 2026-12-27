@@ -1,0 +1,44 @@
+// Android part of on_process_camera. It has no native code: it exists so
+// `consumer-rules.pro` (R8 keep rules for ML Kit face detection) is applied
+// to every app that uses the package.
+group 'com.onprocess.camera'
+version '1.0'
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: 'com.android.library'
+
+android {
+    if (project.android.hasProperty("namespace")) {
+        namespace 'com.onprocess.camera'
+    }
+
+    compileSdk 36
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        minSdkVersion 21
+        // Added to the app's R8 rules in release builds.
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+}

@@ -1,3 +1,7 @@
+## 0.1.5
+
+- Fixed face detection (liveliness) not working in Android release builds. R8 stripped the constructor ML Kit uses to start face detection, so release builds logged "Could not instantiate ...FaceRegistrar" and no face was ever found. The package now has a small Android part that adds the keep rules (`android/consumer-rules.pro`) to every app automatically; apps need no rules of their own. It also carries the OkHttp/Okio `-dontwarn` lines that image_cropper needs.
+
 ## 0.1.4
 
 - Fixed the preview showing rotated after a recording when the device was turned during the recording and turned back before it stopped. The camera now re-resolves its orientation from the current screen when the recording ends, instead of applying the orientation saved mid-recording.

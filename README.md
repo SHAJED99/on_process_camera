@@ -74,6 +74,7 @@ Only Android and iOS are supported (Google ML Kit is mobile-only).
 
 - The camera and microphone permissions come from the camera plugin.
 - If your app resolves `permission_handler` 13 or newer, set `compileSdk` to 37 in `android/app/build.gradle`.
+- Release builds (R8) need no ProGuard rules for this package: it adds its own keep rules for ML Kit face detection (`android/consumer-rules.pro`).
 
 ### iOS
 
