@@ -37,6 +37,7 @@ analyzer:
     #! Ignore generated files
     - '**/*.g.dart'
     - '**/*.freezed.dart'
+    - build/**
 
   #! Stricter type checks (replaces the removed strong-mode options)
   language:
