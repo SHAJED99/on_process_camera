@@ -1,3 +1,7 @@
+## 0.1.6
+
+- Added `OnVideoCompressor.compress(path, maxBytes: ...)`: shrinks a recorded video on the device with the phone's own encoder (Android Media3 Transformer, iOS AVAssetWriter), H.264, no audio, the short side scaled to 480 px, at a bit rate worked out from the size limit; up to 3 passes. Returns `null` when it can't get under the limit, so the caller can send the original. No FFmpeg: about 1 MB on Android, nothing on iOS.
+
 ## 0.1.5
 
 - Fixed face detection (liveliness) not working in Android release builds. R8 stripped the constructor ML Kit uses to start face detection, so release builds logged "Could not instantiate ...FaceRegistrar" and no face was ever found. The package now has a small Android part that adds the keep rules (`android/consumer-rules.pro`) to every app automatically; apps need no rules of their own. It also carries the OkHttp/Okio `-dontwarn` lines that image_cropper needs.

@@ -2,7 +2,7 @@ name: on_process_camera
 description: >-
   Flutter camera widget with ML Kit face liveness analysis, photo capture
   cropped to the visible preview, video recording, zoom, focus and lens switch.
-version: 0.1.5
+version: 0.1.6
 repository: https://github.com/SHAJED99/on_process_camera
 issue_tracker: https://github.com/SHAJED99/on_process_camera/issues
 topics:
@@ -42,10 +42,13 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
-  # Android only, for `android/consumer-rules.pro` (R8 keep rules for ML
-  # Kit); no native code. iOS stays Dart only.
+  # Native code: OnVideoCompressor (Android Media3, iOS AVAssetWriter).
+  # Android also carries `android/consumer-rules.pro` (R8 keep rules for
+  # ML Kit).
   plugin:
     platforms:
       android:
         package: com.onprocess.camera
+        pluginClass: OnProcessCameraPlugin
+      ios:
         pluginClass: OnProcessCameraPlugin

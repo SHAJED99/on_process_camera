@@ -39,6 +39,7 @@ part './src/screens/corner_overlay.dart';
 part './src/utils/dev_functions/_dev_print.dart';
 part './src/utils/functions/camera_calculation.dart';
 part './src/utils/functions/camera_image_conversion.dart';
+part './src/utils/functions/compress_video.dart';
 part './src/utils/functions/crop_image_to_window.dart';
 part './src/utils/functions/double_calculation.dart';
 part './src/utils/functions/get_permission.dart';

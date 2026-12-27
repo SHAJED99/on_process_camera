@@ -1,6 +1,6 @@
-// Android part of on_process_camera. It has no native code: it exists so
-// `consumer-rules.pro` (R8 keep rules for ML Kit face detection) is applied
-// to every app that uses the package.
+// Android part of on_process_camera: video compression (Media3
+// Transformer, `OnVideoCompressor`) and `consumer-rules.pro` (R8 keep rules
+// for ML Kit face detection), applied to every app that uses the package.
 group 'com.onprocess.camera'
 version '1.0'
 
@@ -41,4 +41,14 @@ android {
         // Added to the app's R8 rules in release builds.
         consumerProguardFiles 'consumer-rules.pro'
     }
+}
+
+dependencies {
+    // OnVideoCompressor: the phone's hardware encoder, ~1 MB (no FFmpeg).
+    def media3 = '1.5.1'
+    implementation "androidx.media3:media3-transformer:$media3"
+    implementation "androidx.media3:media3-effect:$media3"
+    implementation "androidx.media3:media3-common:$media3"
+    implementation 'androidx.annotation:annotation:1.9.1'
+    implementation 'androidx.annotation:annotation-experimental:1.4.1'
 }
