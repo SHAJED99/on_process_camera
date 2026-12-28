@@ -3,7 +3,7 @@ import Flutter
 
 /// Video compression for `OnVideoCompressor` (channel
 /// `on_process_camera/video`): `duration` and `compress`, with
-/// AVAssetReader + AVAssetWriter (the phone's hardware encoder).
+/// AVAssetReader + AVAssetWriter (it keeps to the bit rate asked for).
 public class OnProcessCameraPlugin: NSObject, FlutterPlugin {
   public static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(
@@ -29,6 +29,7 @@ public class OnProcessCameraPlugin: NSObject, FlutterPlugin {
         path: path,
         bitrate: args["bitrate"] as? Int ?? 400_000,
         shortSide: args["shortSide"] as? Int ?? 480,
+        fps: args["fps"] as? Int ?? 0,
         result: result
       )
     default:
@@ -37,11 +38,13 @@ public class OnProcessCameraPlugin: NSObject, FlutterPlugin {
   }
 
   // H.264 at `bitrate`, no audio, the short side scaled to `shortSide`
-  // (never up). The track's rotation is kept as the output's transform.
+  // (never up), at most `fps` frames a second (0: as recorded). The
+  // track's rotation is kept as the output's transform.
   private func compress(
     path: String,
     bitrate: Int,
     shortSide: Int,
+    fps: Int,
     result: @escaping FlutterResult
   ) {
     let fail: (String) -> Void = { message in
@@ -102,6 +105,7 @@ public class OnProcessCameraPlugin: NSObject, FlutterPlugin {
         AVVideoScalingModeKey: AVVideoScalingModeResizeAspectFill,
         AVVideoCompressionPropertiesKey: [
           AVVideoAverageBitRateKey: bitrate,
+          AVVideoExpectedSourceFrameRateKey: fps > 0 ? fps : 30,
           AVVideoProfileLevelKey: AVVideoProfileLevelH264MainAutoLevel,
         ],
       ]
@@ -122,6 +126,9 @@ public class OnProcessCameraPlugin: NSObject, FlutterPlugin {
     }
 
     var isStarted = false
+    //? Frames closer than this to the last kept one are dropped.
+    let gap = fps > 0 ? 1.0 / Double(fps) - 0.002 : 0
+    var lastKept = -Double.infinity
     var isFinished = false
     let queue = DispatchQueue(label: "on_process_camera.compress")
     input.requestMediaDataWhenReady(on: queue) {
@@ -145,11 +152,12 @@ public class OnProcessCameraPlugin: NSObject, FlutterPlugin {
           }
           return
         }
+        let time = CMSampleBufferGetPresentationTimeStamp(buffer)
+        if CMTimeGetSeconds(time) - lastKept < gap { continue }
+        lastKept = CMTimeGetSeconds(time)
         if !isStarted {
           isStarted = true
-          writer.startSession(
-            atSourceTime: CMSampleBufferGetPresentationTimeStamp(buffer)
-          )
+          writer.startSession(atSourceTime: time)
         }
         if !input.append(buffer) {
           isFinished = true

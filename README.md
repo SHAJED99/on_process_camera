@@ -45,7 +45,7 @@ controller.startAnalyser(
 
 ### Video compression
 
-`OnVideoCompressor.compress` shrinks a recorded video on the device with the phone's own encoder (Android Media3 Transformer, iOS AVAssetWriter), so no FFmpeg is bundled:
+`OnVideoCompressor.compress` shrinks a recorded video on the device to a size limit (Android Media3 Transformer with the software encoder, iOS AVAssetWriter), so no FFmpeg is bundled:
 
 ```dart
 final XFile? small = await OnVideoCompressor.compress(
@@ -55,7 +55,7 @@ final XFile? small = await OnVideoCompressor.compress(
 // null: couldn't get under maxBytes, send the original
 ```
 
-It returns the file itself when it already fits. Otherwise it encodes H.264 without audio, with the short side scaled to 480 px (`shortSide`) and a bit rate worked out from the limit and the video's length, up to 3 passes (`maxPasses`), each a quarter lower.
+It returns the file itself when it already fits. Otherwise it encodes H.264 without audio at a bit rate worked out from the limit and the video's length, and picks the picture size and frame rate from that bit rate (short side at most `shortSide`, default 480 px): a smaller limit gives a smaller picture. A pass still over the limit is retried one step smaller, up to `maxPasses` (3). For a 7 s video it reaches limits down to about 30 KB (160p, 10 fps).
 
 ### Error handling
 

@@ -37,15 +37,16 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion 21
+        // Media3 1.9 needs 23.
+        minSdkVersion 23
         // Added to the app's R8 rules in release builds.
         consumerProguardFiles 'consumer-rules.pro'
     }
 }
 
 dependencies {
-    // OnVideoCompressor: the phone's hardware encoder, ~1 MB (no FFmpeg).
-    def media3 = '1.5.1'
+    // OnVideoCompressor: the phone's own encoders, ~1 MB (no FFmpeg).
+    def media3 = '1.9.0'
     implementation "androidx.media3:media3-transformer:$media3"
     implementation "androidx.media3:media3-effect:$media3"
     implementation "androidx.media3:media3-common:$media3"

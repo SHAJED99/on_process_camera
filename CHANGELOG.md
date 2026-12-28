@@ -1,6 +1,8 @@
 ## 0.1.6
 
-- Added `OnVideoCompressor.compress(path, maxBytes: ...)`: shrinks a recorded video on the device with the phone's own encoder (Android Media3 Transformer, iOS AVAssetWriter), H.264, no audio, the short side scaled to 480 px, at a bit rate worked out from the size limit; up to 3 passes. Returns `null` when it can't get under the limit, so the caller can send the original. No FFmpeg: about 1 MB on Android, nothing on iOS.
+- Added `OnVideoCompressor.compress(path, maxBytes: ...)`: shrinks a recorded video on the device to at most `maxBytes`, H.264, no audio. The bit rate comes from the limit and the video's length; the picture size and frame rate are picked from that bit rate (720p 24 fps down to 160p 10 fps), so a smaller limit gives a smaller picture. A pass that is still over is retried one step smaller (up to 3 passes). Returns `null` when it can't get under the limit, so the caller can send the original. Tested on a Xiaomi tablet: a 6.7 s 720p video of 11.5 MB became 222 KB for a 350 KB limit and 36 KB for a 50 KB limit, in one pass of about 3 s.
+- Android: Media3 Transformer 1.9 with the phone's software H.264 encoder at a constant bit rate (hardware encoders may raise a low bit rate to their own floor; Qualcomm's raised 188 kbps to 1.47 Mbps) and Android's MediaMuxer (Media3's own muxer reserves about 400 KB at the front of the file). iOS: AVAssetWriter. No FFmpeg: about 1 MB on Android, nothing on iOS.
+- Android `minSdkVersion` is now 23 (Media3 1.9 needs it).
 
 ## 0.1.5
 
